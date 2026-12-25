@@ -1,5 +1,4 @@
 require_relative './fast_excel/binding'
-require 'set'
 require 'tmpdir'
 
 module FastExcel
@@ -343,7 +342,6 @@ module FastExcel
 
     def initialize(struct)
       @is_open = true
-      @sheet_names = Set.new
       @sheets = []
       super(struct)
     end
@@ -383,18 +381,13 @@ module FastExcel
       sheet = super(sheetname)
       sheet.workbook = self
       @sheets << sheet
-      @sheet_names << sheet[:name]
       sheet
     end
 
     def get_worksheet_by_name(name)
-      return nil if name.nil? || !@sheet_names.include?(name.to_s)
-
-      sheet = super(name.to_s)
-      return nil if sheet.nil?
-
-      sheet.workbook = self
-      sheet
+      # sheet[:name] is a binary string
+      name = name.to_s.b
+      @sheets.find { |sheet| sheet[:name] == name }
     end
 
     def close
